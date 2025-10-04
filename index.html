@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EmreOtoGaleri Mobil</title>
+<style>
+body { font-family: Arial, sans-serif; margin:0; background:#f5f5f5;}
+header { background:#ff4d4d; color:white; text-align:center; padding:15px 0; position:sticky; top:0; z-index:20;}
+header .logo { display:flex; align-items:center; justify-content:center; gap:10px; }
+header .logo span:first-child { font-size:24px; }
+header .logo span:last-child { font-size:20px; font-weight:bold; }
+header button { position:absolute; right:10px; top:15px; padding:6px 10px; border:none; border-radius:6px; background:#fff; color:#ff4d4d; font-weight:bold; cursor:pointer; }
+.search-bar { display:flex; flex-direction:column; padding:10px; background:white; gap:8px; position:sticky; top:60px; z-index:15;}
+.search-bar input, .search-bar select, .search-bar input[type=range] { padding:8px; border-radius:6px; border:1px solid #ccc; }
+.slider { display:flex; overflow-x:auto; gap:10px; padding:10px; scroll-snap-type:x mandatory; }
+.slider::-webkit-scrollbar { display:none; }
+.slider-card { min-width:250px; flex:0 0 auto; scroll-snap-align:start; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+.slider-card img { width:100%; height:150px; object-fit:cover; }
+.motor-container { display:flex; flex-direction:column; gap:15px; padding:15px; }
+.motor-card { background:white; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.1); overflow:hidden; text-align:center; padding:10px; }
+.motor-card img { width:100%; height:180px; object-fit:cover; border-radius:10px; }
+.motor-card h3 { margin:10px 0 5px 0; font-size:18px; }
+.motor-card p { margin:5px 0; color:#555; font-size:14px; }
+.motor-card button { width:45%; margin:5px 2%; padding:10px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:14px; }
+.btn-whatsapp { background:#25D366; color:white; }
+.btn-email { background:#0072c6; color:white; }
+.btn-fav { background:#ffcc00; color:#333; }
+footer { text-align:center; padding:15px; background:#ff4d4d; color:white; margin-top:10px; font-size:14px; }
+/* Modal */
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:50; }
+.modal-content { background:white; padding:15px; border-radius:10px; width:90%; max-width:400px; max-height:90%; overflow-y:auto; }
+.modal-content h2 { text-align:center; margin-bottom:10px; }
+.modal-content input, .modal-content select, .modal-content textarea { width:100%; margin-bottom:10px; padding:8px; border-radius:6px; border:1px solid #ccc; }
+.modal-content button { width:100%; padding:10px; background:#ff4d4d; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <span></span>
+        <span>EmreOtoGaleri</span>
+    </div>
+    <button onclick="openModal()">Yeni lan Ekle</button>
+</header>
+
+<div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Araç ara...">
+    <select id="categorySelect">
+        <option value="all">Kategori</option>
+        <option value="motor">Motor</option>
+        <option value="scooter">Scooter</option>
+        <option value="araba">Araba</option>
+        <option value="traktor">Traktör</option>
+    </select>
+    <select id="brandSelect">
+        <option value="all">Marka</option>
+    </select>
+    <label>Fiyat aral: <span id="priceRangeLabel"></span></label>
+    <input type="range" id="priceRange" min="10000" max="600000" step="5000" value="600000">
+</div>
+
+<div class="slider" id="featuredSlider"></div>
+
+<main>
+    <div class="motor-container" id="motorContainer"></div>
+</main>
+
+<footer>&copy; 2025 EmreOtoGaleri</footer>
+
+<!-- Modal -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <h2>Yeni lan Ekle</h2>
+        <input type="text" id="newName" placeholder="Araç Ad">
+        <textarea id="newDesc" placeholder="Açklama"></textarea>
+        <input type="number" id="newPrice" placeholder="Fiyat">
+        <select id="newCategory">
+            <option value="motor">Motor</option>
+            <option value="scooter">Scooter</option>
+            <option value="araba">Araba</option>
+            <option value="traktor">Traktör</option>
+        </select>
+        <select id="newBrand">
+            <option value="Honda">Honda</option>
+            <option value="Yamaha">Yamaha</option>
+            <option value="Suzuki">Suzuki</option>
+            <option value="KTM">KTM</option>
+            <option value="BMW">BMW</option>
+            <option value="Toyota">Toyota</option>
+            <option value="Mercedes">Mercedes</option>
+            <option value="Ford">Ford</option>
+            <option value="Renault">Renault</option>
+            <option value="Piaggio">Piaggio</option>
+            <option value="John Deere">John Deere</option>
+            <option value="Massey Ferguson">Massey Ferguson</option>
+            <option value="New Holland">New Holland</option>
+        </select>
+        <input type="file" id="newImage">
+        <button onclick="addNewItem()">lan Ekle</button>
+        <button onclick="closeModal()" style="margin-top:5px; background:#ccc; color:#333;">ptal</button>
+    </div>
+</div>
+
+<script>
+// Araç verisi oluturma
+let motors = [];
+const sampleVehicles = [
+    {name:"Honda CBR1000RR",category:"motor",brand:"Honda",price:480000,desc:"Yar motoru, yüksek performans."},
+    {name:"Yamaha R1",category:"motor",brand:"Yamaha",price:500000,desc:"Profesyonel yar motoru."},
+    {name:"Kawasaki Ninja 400",category:"motor",brand:"Kawasaki",price:120000,desc:"Güvenli ehir motoru."},
+    {name:"Honda CB500F",category:"motor",brand:"Honda",price:135000,desc:"Konforlu ve ekonomik."},
+    {name:"Piaggio Liberty 125",category:"scooter",brand:"Piaggio",price:25000,desc:"Pratik ve ekonomik scooter."},
+    {name:"Honda PCX 125",category:"scooter",brand:"Honda",price:28000,desc:"ehir içi kullanm için ideal."},
+    {name:"Toyota Corolla",category:"araba",brand:"Toyota",price:350000,desc:"Sedan araç, konforlu."},
+    {name:"BMW X5",category:"araba",brand:"BMW",price:600000,desc:"SUV araç, lüks."},
+    {name:"John Deere 5055",category:"traktor",brand:"John Deere",price:250000,desc:"Güçlü tarm traktörü."},
+    {name:"Massey Ferguson MF 5711",category:"traktor",brand:"Massey Ferguson",price:270000,desc:"Dayankl traktör."}
+];
+
+// Araçlar çoalt
+let idCounter = 1;
+function generateVehicles(){
+    while(motors.length<350){
+        const base = sampleVehicles[motors.length % sampleVehicles.length];
+        motors.push({...base,id:idCounter++,image:`https://picsum.photos/300/180?random=${idCounter}`});
+    }
+}
+generateVehicles();
+
+// DOM elementleri
+const motorContainer = document.getElementById('motorContainer');
+const featuredSlider = document.getElementById('featuredSlider');
+const searchInput = document.getElementById('searchInput');
+const categorySelect = document.getElementById('categorySelect');
+const brandSelect = document.getElementById('brandSelect');
+const priceRange = document.getElementById('priceRange');
+const priceLabel = document.getElementById('priceRangeLabel');
+
+// Gösterim fonksiyonlar
+function displayMotors(list){
+    motorContainer.innerHTML='';
+    list.forEach(motor=>{
+        const card = document.createElement('div');
+        card.className='motor-card';
+        const favActive = localStorage.getItem(`fav_${motor.id}`) ? '' : '';
+        card.innerHTML=`
+            <img src="${motor.image}" alt="${motor.name}">
